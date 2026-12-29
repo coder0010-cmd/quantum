@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AxiomCompanion } from './components/AxiomCompanion';
 import { AlgorithmLibraryModule } from './components/modules/AlgorithmLibraryModule';
 import { CircuitStudioModule } from './components/modules/CircuitStudioModule';
 import { EntanglementLabModule } from './components/modules/EntanglementLabModule';
@@ -318,6 +319,25 @@ export function App() {
           {activeModule === 'archive' && <ResearchArchiveModule />}
         </main>
       </div>
+      <AxiomCompanion
+        projectName="PROJECT QUANTUM"
+        accentHex="#42d6b0"
+        positionClass="bottom-5 right-5"
+        quickPrompts={['Where am I?', 'Explain Bell state', 'Noise vs ideal']}
+        getLiveContext={() =>
+          `Module=${activeModule}, Circuit="${circuit.name}", Qubits=${circuit.numQubits}, Gates=${circuit.operations.length}, Shots=${shots}`
+        }
+        localAnswer={(q, ctx) => {
+          const l = q.toLowerCase();
+          if (l.includes('bell') || l.includes('entangl')) {
+            return `A **Bell State |Φ⁺⟩ = (|00⟩ + |11⟩)/√2** is produced by **H(q0)** followed by **CNOT(q0→q1)**. Its reduced single-qubit Bloch vector shrinks to the origin (maximally mixed), with concurrence **C = 1.0**.`;
+          }
+          if (l.includes('noise') || l.includes('kraus') || l.includes('qec')) {
+            return `The **Noise & QEC Lab** applies real Kraus channels (bit-flip, phase-flip, depolarizing) and contrasts noisy probabilities against your ideal state-vector result. Note: this runs classically in TypeScript — no physical QPU is connected.`;
+          }
+          return `Synced to **PROJECT QUANTUM** (${ctx}). Every amplitude, Bloch vector, and shot histogram is computed directly by the local complex state-vector engine.`;
+        }}
+      />
     </div>
   );
 }
